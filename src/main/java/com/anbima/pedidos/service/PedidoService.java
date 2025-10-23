@@ -3,6 +3,8 @@ package com.anbima.pedidos.service;
 import com.anbima.pedidos.model.Pedido;
 import com.anbima.pedidos.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +18,14 @@ public class PedidoService {
         this.repository = repository;
     }
 
+    @Transactional(readOnly = true)
+    public List<Pedido> listarPedidos() {
+        return repository.findAll();
+    }
+
+    @Transactional
     public Pedido processarStringPosicional(String linha) {
+        System.out.println(">>>> Linha recebida: '" + linha + "' (" + linha.length() + " caracteres)");
         if (linha.length() != 40) {
             throw new IllegalArgumentException("Linha deve ter exatamente 40 caracteres");
         }
@@ -24,7 +33,7 @@ public class PedidoService {
         String tipoLanche = linha.substring(0, 10).trim();
         String proteina = linha.substring(10, 20).trim();
         String acompanhamento = linha.substring(20, 30).trim();
-        int quantidade = Integer.parseInt(linha.substring(30, 32));
+        int quantidade = Integer.parseInt(linha.substring(30, 32).trim());
         String bebida = linha.substring(32, 40).trim();
 
         BigDecimal precoBase;
@@ -55,14 +64,12 @@ public class PedidoService {
         return repository.save(pedido);
     }
 
-    public List<Pedido> listarPedidos() {
-        return repository.findAll();
-    }
-
+    @Transactional(readOnly = true)
     public Optional<Pedido> buscarPedido(Long id) {
         return repository.findById(id);
     }
 
+    @Transactional
     public Pedido atualizarStatus(Long id, String status) {
         Pedido pedido = repository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado"));
